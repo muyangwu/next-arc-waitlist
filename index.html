@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next Arc: an iPhone habit RPG (in development)</title>
+<meta name="description" content="Next Arc is an iPhone habit RPG in development. Your real activity moves your hero forward. Join the waitlist.">
+<style>
+  :root { --bg:#11131a; --card:#1b1e29; --text:#f3f4f8; --muted:#b4b9c9; --accent:#ffb43a; --line:#333848; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:640px; margin:0 auto; padding:48px 20px 64px; }
+  .tag { color:var(--accent); font-weight:600; font-size:14px; margin:0 0 12px; }
+  h1 { font-size:clamp(32px, 8vw, 48px); line-height:1.1; margin:0 0 16px; }
+  h2 { font-size:20px; margin:40px 0 12px; }
+  .sub { color:var(--muted); font-size:19px; margin:0 0 28px; }
+  .signup { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; }
+  .signup iframe { display:block; width:100%; border:0; background:#fff; border-radius:10px; }
+  .small { color:var(--muted); font-size:14px; margin:12px 0 0; }
+  #closed { margin:0; font-weight:600; }
+  ul { list-style:none; padding:0; margin:0; }
+  li { border-top:1px solid var(--line); padding:14px 0; }
+  li span { display:block; color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <p class="tag">In development for iPhone</p>
+  <h1 id="headline">Your habits, minus the checklist</h1>
+  <p class="sub" id="sub">An iPhone RPG where your sleep, steps and workouts will move your hero forward.</p>
+
+  <div class="signup">
+    <p id="closed">Signups aren't open yet.</p>
+    <div id="form-slot"></div>
+    <p class="small">Free to start. Planned full version: $29.99 a year.</p>
+    <p class="small">Signups are collected with Tally. We use your email only to send Next Arc testing and launch news. To ask us to delete it, contact <a id="contact" style="color:inherit">[contact email to be added]</a>.</p>
+  </div>
+
+  <h2>What we're building</h2>
+  <ul>
+    <li><strong>Real activity counts</strong><span>Sleep, steps and workouts from Apple Health, plus timers for focus and reading.</span></li>
+    <li><strong>Goals are bosses</strong><span>Pick a real goal. Each day you meet your target brings its boss closer to defeat.</span></li>
+    <li><strong>A hero that keeps your progress</strong><span>What you've earned stays earned.</span></li>
+  </ul>
+  <p class="small">Features are in development and may change before release.</p>
+</main>
+
+<script>
+  // Set both before publishing.
+  var TALLY_FORM_ID = "7X21R2";   // the code at the end of the form's share link: tally.so/r/THIS_PART
+  var CONTACT_EMAIL = "nextarc.app@gmail.com";   // address people use to ask for deletion
+
+  var VARIANTS = {
+    a: ["Your habits, minus the checklist", "An iPhone RPG where your sleep, steps and workouts will move your hero forward."],
+    b: ["Go to bed. Your hero needs it.", "Next Arc will turn your nights, walks and workouts into RPG progress."],
+    c: ["Make your goal the boss", "Pick a real goal. Every day you hit your target will bring the boss down."]
+  };
+
+  var params = new URLSearchParams(location.search);
+  var v = (params.get("v") || "a").toLowerCase();
+  if (!Object.prototype.hasOwnProperty.call(VARIANTS, v)) v = "a";
+  var $ = function (id) { return document.getElementById(id); };
+  $("headline").textContent = VARIANTS[v][0];
+  $("sub").textContent = VARIANTS[v][1];
+  if (CONTACT_EMAIL) { $("contact").href = "mailto:" + CONTACT_EMAIL; $("contact").textContent = CONTACT_EMAIL; }
+
+  // The form is shown only when both values are set, so no one signs up without a way to ask for deletion.
+  if (TALLY_FORM_ID && CONTACT_EMAIL) {
+    var query = new URLSearchParams({ hideTitle: "1", dynamicHeight: "1", variant: v, source: (params.get("utm_source") || "direct").slice(0, 40) });
+    var frame = document.createElement("iframe");
+    frame.src = "https://tally.so/embed/" + encodeURIComponent(TALLY_FORM_ID) + "?" + query;
+    frame.height = "260";
+    frame.title = "Join the Next Arc waitlist";
+    $("form-slot").appendChild(frame);
+    $("closed").hidden = true;
+    var loader = document.createElement("script");
+    loader.src = "https://tally.so/widgets/embed.js";
+    loader.onload = function () { if (window.Tally) window.Tally.loadEmbeds(); };
+    document.body.appendChild(loader);
+  }
+</script>
+</body>
+</html>
