@@ -3,79 +3,321 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Next Arc: an iPhone habit RPG (in development)</title>
-<meta name="description" content="Next Arc is an iPhone habit RPG in development. Your real activity moves your hero forward. Join the waitlist.">
+<title>Next Arc — your real days, played as an RPG</title>
+<meta name="description" content="Next Arc is an iPhone RPG in development. The sleep, steps and workouts you already record move your hero forward. No checklists. Join the waitlist.">
+<meta property="og:title" content="Next Arc — your real days, played as an RPG">
+<meta property="og:description" content="The sleep, steps and workouts you already record move your hero forward. No checklists.">
+<meta name="theme-color" content="#14161C">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-  /* Tokens from the Next Arc design system (Cel pack). Orange (--accent) is reserved for earned rewards, so this page does not use it. */
   :root {
-    --pageBg:#0b0c0f; --bg:#14161c; --surface:#1d2029; --surface2:#252935;
-    --text:#e6e3dc; --textMuted:#8e8b84; --accent:#c9743a; --line:#2c3040;
-    --font-display:"Shippori Mincho", "Hiragino Mincho ProN", Georgia, serif;
-    --font-body:"Zen Kaku Gothic New", "Hiragino Sans", system-ui, sans-serif;
-    --radius-md:10px;
+    --bg:#14161C; --surface:#1D2029; --surface2:#252935; --ink:#0A0B0E;
+    --text:#E6E3DC; --muted:#8E8B84; --accent:#C9743A; --accent-wash:rgba(201,116,58,.10); --line:#2C3040; --lift:#23262F;
+    /* Orange (--accent) marks earned progress only: reward chips, filled tracks, a landed hit. Never navigation, buttons or decoration. */
+    --display:"Shippori Mincho", "Hiragino Mincho ProN", Georgia, serif;
+    --body:"Zen Kaku Gothic New", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }
-  * { box-sizing: border-box; }
-  html { background:var(--pageBg); }
-  body { margin:0; background:var(--bg); color:var(--text); font:400 15px/1.6 var(--font-body); -webkit-font-smoothing:antialiased; }
-  main { max-width:640px; margin:0 auto; padding:48px 16px 64px; }
-  .tag { color:var(--textMuted); font-weight:700; font-size:11px; letter-spacing:.14em; text-transform:uppercase; margin:0 0 12px; }
-  h1 { font-family:var(--font-display); font-weight:700; font-size:34px; line-height:1.12; margin:0 0 16px; text-wrap:balance; }
-  h2 { font-family:var(--font-display); font-weight:700; font-size:21px; line-height:1.3; margin:48px 0 12px; }
-  .sub { color:var(--text); font-size:17px; line-height:1.55; margin:0 0 32px; text-wrap:pretty; }
-  .signup { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md); padding:24px; }
-  .signup iframe { display:block; width:100%; border:0; border-radius:var(--radius-md); }
-  .small { color:var(--textMuted); font-size:13px; line-height:1.5; margin:12px 0 0; text-wrap:pretty; }
-  .small strong { color:var(--text); font-weight:700; font-variant-numeric:tabular-nums; }
-  .small a { color:var(--text); text-underline-offset:3px; }
-  a:focus-visible { outline:2px solid var(--text); outline-offset:2px; border-radius:2px; }
-  #closed { margin:0; font-weight:700; }
-  ul { list-style:none; padding:0; margin:0; border-bottom:1px solid var(--line); }
-  li { border-top:1px solid var(--line); padding:16px 0; }
-  li strong { font-weight:700; font-size:15px; }
-  li span { display:block; color:var(--textMuted); }
-  @media (min-width:768px) {
-    main { padding:96px 24px; }
-    h1 { font-size:44px; }
-    .sub { font-size:19px; }
-    .signup { padding:32px; }
-    h2 { margin-top:64px; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--bg); color:var(--text); font:17px/1.6 var(--body); -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+  a { color:inherit; }
+  a:focus-visible { outline:2px solid var(--text); outline-offset:3px; border-radius:4px; }
+  .label { font:700 11px/1.2 var(--body); letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+  .num { font-variant-numeric:tabular-nums; font-weight:700; }
+  .wrap { max-width:1160px; margin:0 auto; padding:0 28px; }
+
+  /* Grain: Cel pack, 1px horizontal lines at 10%, layer at 50% overlay. Art frames only, never the page ground. */
+  .art::after, .gear figure::after { content:""; position:absolute; inset:0; pointer-events:none; opacity:.5; mix-blend-mode:overlay;
+    background:repeating-linear-gradient(0deg, rgba(255,255,255,.10) 0 1px, transparent 1px 2px); }
+
+  /* Nav */
+  nav { display:flex; align-items:center; justify-content:space-between; padding:26px 0; }
+  .mark { display:flex; align-items:center; gap:10px; font:700 21px/1 var(--display); letter-spacing:.01em; text-decoration:none; }
+  .mark svg { width:26px; height:26px; }
+  .nav-cta { display:inline-flex; align-items:center; min-height:44px; font:700 12px/1 var(--body); letter-spacing:.12em; text-transform:uppercase; text-decoration:none; padding:0 18px; border:1px solid var(--line); border-radius:999px; transition:border-color .16s; }
+  .nav-cta:hover { border-color:var(--text); }
+
+  /* Hero */
+  .hero { position:relative; display:grid; grid-template-columns:1.05fr .95fr; gap:56px; align-items:center; padding:40px 0 96px; }
+  .arc-bg { position:absolute; left:-10%; right:-30%; top:-120px; height:760px; pointer-events:none; z-index:-1; }
+  .eyebrow { display:inline-flex; align-items:center; gap:10px; margin-bottom:28px; }
+  .eyebrow i { width:7px; height:7px; border-radius:50%; background:var(--muted); }
+  h1 { font:700 clamp(34px, 5vw, 56px)/1.1 var(--display); text-wrap:balance; margin:0 0 26px; }
+  .sub { font-size:19px; line-height:1.55; color:var(--text); max-width:30ch; margin:0 0 36px; }
+
+  .pass { background:var(--text); color:var(--ink); border-radius:10px; padding:22px 22px 16px; max-width:460px; position:relative; }
+  .pass::before, .pass::after { content:""; position:absolute; top:50%; width:18px; height:18px; border-radius:50%; background:var(--bg); transform:translateY(-50%); }
+  .pass::before { left:-9px; } .pass::after { right:-9px; }
+  .pass .label { color:#5E5A53; display:flex; justify-content:space-between; }
+  .pass iframe { display:block; width:100%; border:0; margin:6px 0 0; min-height:190px; }
+  .pass .closed { font-weight:700; margin:14px 0 6px; }
+  .fine { font-size:13px; color:var(--muted); margin:16px 0 0; max-width:460px; }
+  .fine b { color:var(--text); font-weight:700; }
+
+  /* Phone */
+  .stage { position:relative; display:flex; justify-content:center; }
+  .phone { width:340px; height:700px; border-radius:54px; padding:12px; background:var(--surface2); position:relative; box-shadow:0 0 0 1px var(--line) inset; }
+  .screen { width:100%; height:100%; border-radius:43px; overflow:hidden; background:var(--bg); position:relative; display:flex; flex-direction:column; }
+  .island { position:absolute; top:11px; left:50%; transform:translateX(-50%); width:96px; height:28px; background:#000; border-radius:20px; z-index:3; }
+  .status { display:flex; justify-content:space-between; padding:16px 30px 0; font:700 14px/1 var(--body); height:44px; }
+  .art { height:300px; position:relative; background:radial-gradient(58% 42% at 50% 36%, var(--lift), var(--ink) 62%); margin:0 10px; border-radius:10px; overflow:hidden; }
+  .art img { position:absolute; left:50%; bottom:-6px; height:290px; transform:translateX(-50%); transition:opacity 600ms cubic-bezier(.2,.7,.3,1); }
+  .art .up { opacity:0; }
+  .phone.leveled .art .up { opacity:1; } .phone.leveled .art .base { opacity:0; }
+  .art .flash { position:absolute; inset:0; background:radial-gradient(40% 40% at 50% 50%, rgba(201,116,58,.45), transparent 70%); opacity:0; }
+  .phone.leveled .art .flash { animation:flash 1.4s ease-out; }
+  @keyframes flash { 0%{opacity:0} 25%{opacity:1} 100%{opacity:0} }
+  .p-body { padding:16px 22px 0; }
+  .p-row { display:flex; justify-content:space-between; align-items:flex-end; }
+  .p-name { font:700 27px/1.1 var(--display); margin-top:6px; }
+  .p-stats { display:flex; gap:20px; text-align:right; }
+  .p-stats .num { font-size:19px; display:block; margin-top:6px; }
+  .track-row { display:flex; justify-content:space-between; margin:16px 0 8px; }
+  .track-row .togo { color:var(--accent); }
+  .track { height:6px; background:var(--surface2); border-radius:999px; overflow:hidden; }
+  .track i { display:block; height:100%; width:25%; background:var(--accent); border-radius:999px; transition:width 600ms cubic-bezier(.2,.7,.3,1); }
+  .checkin { margin:18px 0 0; background:var(--surface); border-radius:10px; padding:14px 16px; }
+  .checkin p { margin:0 0 10px; font-size:14px; line-height:1.45; }
+  .chip { display:inline-block; border:1px solid var(--accent); color:var(--accent); background:var(--accent-wash); border-radius:999px; padding:4px 10px; font:700 11px/1.4 var(--body); white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .chip.plain { border-color:var(--line); color:var(--muted); background:transparent; }
+  .checkin .chips { display:flex; gap:6px; }
+  .checkin.pop { animation:pop 420ms cubic-bezier(.2,.7,.3,1) both; }
+  @keyframes pop { from { transform:translateY(10px); opacity:0; } to { transform:none; opacity:1; } }
+  .float { position:absolute; background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:12px 16px; font-size:14px; line-height:1.35; }
+  .float.a { left:-24px; top:120px; }
+  .float.b { right:-10px; bottom:110px; }
+  .float .label { font-size:10px; display:block; margin-bottom:6px; }
+
+  /* Sections */
+  section { padding:96px 0; border-top:1px solid var(--line); }
+  .kicker { margin-bottom:18px; }
+  h2 { font:700 clamp(27px, 3.4vw, 40px)/1.2 var(--display); text-wrap:balance; margin:0 0 20px; max-width:18ch; }
+  .lede { color:var(--muted); font-size:17px; line-height:1.6; text-wrap:pretty; max-width:52ch; margin:0; }
+
+  .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:56px; }
+  .step { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:24px; position:relative; overflow:hidden; min-height:280px; display:flex; flex-direction:column; }
+  .step .n { font:700 13px/1 var(--body); font-variant-numeric:tabular-nums; color:var(--muted); position:absolute; right:24px; top:24px; width:30px; height:30px; border:1px solid var(--line); border-radius:50%; display:grid; place-items:center; }
+  .step h3 { font:700 19px/1.4 var(--display); margin:auto 0 10px; }
+  .step p { margin:0; color:var(--muted); font-size:15px; }
+  .vis { height:96px; display:flex; align-items:center; gap:10px; margin:22px 0 24px; padding-right:4px; }
+  .src { display:flex; flex-direction:column; gap:8px; }
+  .src span { font:500 14px/1 var(--body); padding:9px 12px; background:var(--surface2); border-radius:6px; display:inline-flex; gap:8px; align-items:center; width:max-content; }
+  .bar-vis { width:100%; }
+  .bar-vis .track-row { margin-top:0; }
+
+  .split { display:grid; grid-template-columns:1fr 1fr; gap:64px; align-items:center; }
+  .boss { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:30px; position:relative; overflow:hidden; }
+  .boss-title { font:700 27px/1.2 var(--display); margin:10px 0 4px; }
+  .boss-sub { color:var(--muted); font-size:15px; margin:0 0 26px; }
+  .hp { display:grid; grid-template-columns:repeat(10,1fr); gap:6px; }
+  .hp i { height:30px; border-radius:6px; background:var(--surface2); position:relative; }
+  .hp i.hit { background:var(--accent); }
+  .hp i.today { background:var(--accent); outline:2px solid var(--text); outline-offset:2px; }
+  .boss-foot { display:flex; justify-content:space-between; margin-top:16px; }
+  .days { display:flex; gap:8px; margin-top:26px; }
+  .days span { flex:1; text-align:center; font:700 11px/1 var(--body); letter-spacing:.1em; color:var(--muted); padding:10px 0; border-radius:6px; background:var(--surface); }
+  .days span.ok { color:var(--text); background:var(--surface2); }
+  .days span.miss { background:transparent; border:1px dashed var(--line); }
+
+  .gear { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .gear figure { margin:0; background:radial-gradient(58% 42% at 50% 36%, var(--lift), var(--ink) 62%); border:1px solid var(--line); border-radius:10px; aspect-ratio:3/4; position:relative; overflow:hidden; }
+  .gear img { width:100%; height:100%; object-fit:contain; display:block; }
+  .gear figcaption { z-index:1; position:absolute; left:16px; bottom:14px; right:16px; display:flex; justify-content:space-between; align-items:center; }
+
+  .rules { display:grid; grid-template-columns:repeat(3,1fr); gap:0; margin-top:56px; border-top:1px solid var(--line); }
+  .rule { padding:30px 28px 0 0; }
+  .rule + .rule { padding-left:28px; border-left:1px solid var(--line); }
+  .rule q { display:block; font:700 21px/1.4 var(--display); quotes:none; margin-bottom:14px; }
+  .rule p { margin:0; color:var(--muted); font-size:15px; }
+
+  .final { text-align:center; padding:96px 0; position:relative; overflow:hidden; }
+  .final h2 { margin:0 auto 18px; }
+  .final .lede { margin:0 auto 36px; }
+  .btn { display:inline-flex; align-items:center; min-height:54px; background:var(--text); color:var(--bg); text-decoration:none; font:700 14px/1 var(--body); padding:0 30px; border-radius:999px; transition:opacity 160ms; }
+  .btn:hover { opacity:.88; }
+  footer { border-top:1px solid var(--line); padding:32px 0 48px; color:var(--muted); font-size:13px; display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap; }
+
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns:1fr; gap:64px; padding-top:20px; }
+    .stage { order:2; }
+    .steps, .rules { grid-template-columns:1fr; }
+    .rule + .rule { padding-left:0; border-left:0; border-top:1px solid var(--line); margin-top:30px; }
+    .split { grid-template-columns:1fr; gap:40px; }
+    section { padding:48px 0; } .final { padding:64px 0; }
+    .float.a { left:-6px; } .float.b { right:-6px; bottom:-18px; }
+  }
+  @media (max-width: 420px) {
+    .wrap { padding:0 16px; }
+    .phone { width:300px; height:620px; }
+    .art { height:250px; } .art img { height:240px; }
+    .nav-cta { display:none; }
+    .sub { font-size:17px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation:none !important; transition:none !important; }
   }
 </style>
 </head>
 <body>
-<main>
-  <p class="tag">In development for iPhone</p>
-  <h1 id="headline">Your habits, minus the checklist</h1>
-  <p class="sub" id="sub">An iPhone RPG where your sleep, steps and workouts will move your hero forward.</p>
+<div class="wrap">
+  <nav>
+    <a class="mark" href="#top" aria-label="Next Arc">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 25 A13 13 0 0 1 27 13" fill="none" stroke="#E6E3DC" stroke-width="3" stroke-linecap="round"/><circle cx="27" cy="13" r="3.2" fill="#E6E3DC"/></svg>
+      Next Arc
+    </a>
+    <a class="nav-cta" href="#join">Join the waitlist</a>
+  </nav>
 
-  <div class="signup">
-    <p id="closed">Signups aren't open yet.</p>
-    <div id="form-slot"></div>
-    <p class="small">Free to start. Planned full version: <strong>$29.99 a year</strong>.</p>
-    <p class="small">Signups are collected with Tally. We use your email only to send Next Arc testing and launch news. To ask us to delete it, contact <a id="contact">[contact email to be added]</a>.</p>
+  <header class="hero" id="top">
+    <svg class="arc-bg" viewBox="0 0 1400 760" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#E6E3DC" stop-opacity="0"/><stop offset=".6" stop-color="#E6E3DC" stop-opacity=".09"/><stop offset="1" stop-color="#E6E3DC" stop-opacity=".18"/></linearGradient></defs>
+      <path d="M-40 760 C 300 120, 900 40, 1380 140" fill="none" stroke="url(#g)" stroke-width="1.5"/>
+      <path d="M-40 800 C 360 200, 920 120, 1380 230" fill="none" stroke="url(#g)" stroke-width="1" opacity=".6"/>
+    </svg>
+
+    <div>
+      <div class="eyebrow label"><i></i>In development for iPhone</div>
+      <h1 id="headline">Your habits, minus the checklist.</h1>
+      <p class="sub" id="sub">An RPG where the sleep, steps and workouts your iPhone already records move your hero forward.</p>
+
+      <div class="pass" id="join">
+        <div class="label"><span>Early access</span><span>Waitlist</span></div>
+        <p class="closed" id="closed">Signups aren't open yet.</p>
+        <div id="form-slot"></div>
+      </div>
+      <p class="fine"><b>Free to start.</b> Planned full version $29.99 a year. We'll email you once, when testing opens.</p>
+    </div>
+
+    <div class="stage" aria-hidden="true">
+      <div class="phone" id="phone">
+        <div class="screen">
+          <div class="island"></div>
+          <div class="status"><span>7:12</span><span>●●● ▮</span></div>
+          <div class="art">
+            <img class="base" src="img/hero-common.png" alt="">
+            <img class="up" src="img/hero-uncommon.png" alt="">
+            <div class="flash"></div>
+          </div>
+          <div class="p-body">
+            <div class="p-row">
+              <div><span class="label" id="lvl">Level 3</span><div class="p-name">Saeren</div></div>
+              <div class="p-stats"><div><span class="label">XP</span><span class="num" id="xp">265</span></div><div><span class="label">Gold</span><span class="num">48</span></div></div>
+            </div>
+            <div class="track-row label"><span id="lvlpath">Level 3 → 4</span><span class="togo num" id="togo">35 XP to go</span></div>
+            <div class="track"><i id="bar"></i></div>
+            <div class="checkin" id="checkin">
+              <p>You were asleep by 22:40 — your earliest this week.</p>
+              <div class="chips"><span class="chip">+52 XP</span><span class="chip plain">Endurance 25 → 26</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="float a"><span class="label">Apple Health · Steps</span>8,500 steps <span class="chip" style="margin-left:6px">+25 XP</span></div>
+      <div class="float b"><span class="label">Boss · Run a 10K</span>3 of 10 hits landed</div>
+    </div>
+  </header>
+</div>
+
+<section id="how">
+  <div class="wrap">
+    <div class="label kicker">How it works</div>
+    <h2 >Live your day. That's the whole input.</h2>
+    <p class="lede">Habit apps ask you to report on yourself. Next Arc reads what already happened, then turns it into progress you can see.</p>
+    <div class="steps">
+      <div class="step">
+        <span class="n">1</span>
+        <div class="vis"><div class="src"><span>Sleep</span><span>Steps · Workouts</span></div></div>
+        <h3>You sleep, walk, train</h3>
+        <p>Nothing to tick. Your iPhone and Watch already record it in Apple Health. Focus and reading run on a built-in timer.</p>
+      </div>
+      <div class="step">
+        <span class="n">2</span>
+        <div class="vis"><div class="checkin" style="margin:0;width:100%"><p style="font-size:13.5px;margin:0 0 8px">You were asleep by 22:40 — your earliest this week.</p><span class="chip">+52 XP</span></div></div>
+        <h3>The morning tells you why</h3>
+        <p>Every reward comes with its cause, in plain words. A rough night is never your fault, and missing data never counts as zero.</p>
+      </div>
+      <div class="step">
+        <span class="n">3</span>
+        <div class="vis"><div class="bar-vis"><div class="track-row label"><span>Level 3 → 4</span><span class="togo num">35 to go</span></div><div class="track"><i style="width:72%"></i></div></div></div>
+        <h3>Your hero levels up</h3>
+        <p>XP and gold build toward new levels and new gear. What you've earned stays earned.</p>
+      </div>
+    </div>
   </div>
+</section>
 
-  <h2>What we're building</h2>
-  <ul>
-    <li><strong>Real activity counts</strong><span>Sleep, steps and workouts from Apple Health, plus timers for focus and reading.</span></li>
-    <li><strong>Goals are bosses</strong><span>Pick a real goal. Each day you meet your target brings its boss closer to defeat.</span></li>
-    <li><strong>A hero that keeps your progress</strong><span>What you've earned stays earned.</span></li>
-  </ul>
-  <p class="small">Features are in development and may change before release.</p>
-</main>
+<section>
+  <div class="wrap split">
+    <div>
+      <div class="label kicker">Goals become bosses</div>
+      <h2 >Pick a real goal. Then wear it down.</h2>
+      <p class="lede">Choose something you actually want, like running a 10K or sleeping before midnight. Every day you hit your target lands a hit. Miss a day and the boss simply waits — no lost streak, no starting over.</p>
+    </div>
+    <div class="boss">
+      <span class="label">Boss · 10 hits to defeat</span>
+      <div class="boss-title">The Long Road</div>
+      <p class="boss-sub">Run a 10K by spring</p>
+      <div class="hp"><i class="hit"></i><i class="hit"></i><i class="today"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="boss-foot label"><span>3 of 10 hits</span><span style="color:var(--accent)">Hit landed today</span></div>
+      <div class="days"><span class="ok">Mon</span><span class="miss">Tue</span><span class="ok">Wed</span><span class="miss">Thu</span><span class="ok">Fri</span><span>Sat</span><span>Sun</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap split">
+    <div class="gear">
+      <figure><img src="img/hero-common.png" alt="The hero in plain travelling clothes"><figcaption><span class="label">Week 1</span><span class="chip plain">Common</span></figcaption></figure>
+      <figure><img src="img/hero-uncommon.png" alt="The same hero in earned plate armour and a cape"><figcaption><span class="label">Week 4</span><span class="chip">Uncommon</span></figcaption></figure>
+    </div>
+    <div>
+      <div class="label kicker">A hero that remembers</div>
+      <h2 >Same hero. Earned armour.</h2>
+      <p class="lede">Consistency shows up on your character. New gear comes from real weeks of effort, so a glance at your hero tells you how you've been living.</p>
+      <p class="fine" style="margin-top:20px">Early character art; final art may change.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="label kicker">What we won't do</div>
+    <h2 >Built for people who've quit habit apps before.</h2>
+    <div class="rules">
+      <div class="rule"><q>You broke your streak.</q><p>There are no streaks to break. Progress only goes forward.</p></div>
+      <div class="rule"><q>You didn't sleep.</q><p>If data is missing we say so. Unknown is never treated as zero.</p></div>
+      <div class="rule"><q>Great job!!! 🎉</q><p>No confetti, no nagging. The art carries the celebration; the words stay level.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <div class="label kicker">Early access</div>
+    <h2 >Start your arc.</h2>
+    <p class="lede">Join the waitlist and be first in when testing opens on iPhone.</p>
+    <a class="btn" href="#join">Join the waitlist</a>
+  </div>
+</section>
+
+<div class="wrap">
+  <footer>
+    <span>© 2026 Next Arc · In development. Features may change before release.</span>
+    <span>Signups are collected with Tally and used only for Next Arc testing and launch news. To delete yours, email <a id="contact">[contact]</a>.</span>
+  </footer>
+</div>
 
 <script>
-  // Set both before publishing.
-  var TALLY_FORM_ID = "7X21R2";   // the code at the end of the form's share link: tally.so/r/THIS_PART
-  var CONTACT_EMAIL = "nextarc.app@gmail.com";   // address people use to ask for deletion
+  var TALLY_FORM_ID = "7X21R2";
+  var CONTACT_EMAIL = "nextarc.app@gmail.com";
 
   var VARIANTS = {
-    a: ["Your habits, minus the checklist", "An iPhone RPG where your sleep, steps and workouts will move your hero forward."],
-    b: ["Go to bed. Your hero needs it.", "Next Arc will turn your nights, walks and workouts into RPG progress."],
-    c: ["Make your goal the boss", "Pick a real goal. Every day you hit your target will bring the boss down."]
+    a: ["Your habits, minus the checklist.", "An RPG where the sleep, steps and workouts your iPhone already records move your hero forward."],
+    b: ["Go to bed. Your hero needs it.", "Next Arc turns your nights, walks and workouts into RPG progress — no checklist, no streak shame."],
+    c: ["Make your goal the boss.", "Pick a real goal. Every day you hit your target brings the boss down."]
   };
 
   var params = new URLSearchParams(location.search);
@@ -84,15 +326,14 @@
   var $ = function (id) { return document.getElementById(id); };
   $("headline").textContent = VARIANTS[v][0];
   $("sub").textContent = VARIANTS[v][1];
-  if (CONTACT_EMAIL) { $("contact").href = "mailto:" + CONTACT_EMAIL; $("contact").textContent = CONTACT_EMAIL; }
+  $("contact").href = "mailto:" + CONTACT_EMAIL; $("contact").textContent = CONTACT_EMAIL;
 
-  // The form is shown only when both values are set, so no one signs up without a way to ask for deletion.
   if (TALLY_FORM_ID && CONTACT_EMAIL) {
-    var query = new URLSearchParams({ hideTitle: "1", dynamicHeight: "1", variant: v, source: (params.get("utm_source") || "direct").slice(0, 40) });
+    var query = new URLSearchParams({ hideTitle:"1", transparentBackground:"1", alignLeft:"1", dynamicHeight:"1",
+      variant:v, source:(params.get("utm_source") || "direct").slice(0, 40) });
     var frame = document.createElement("iframe");
     frame.src = "https://tally.so/embed/" + encodeURIComponent(TALLY_FORM_ID) + "?" + query;
-    frame.height = "260";
-    frame.title = "Join the Next Arc waitlist";
+    frame.height = "190"; frame.title = "Join the Next Arc waitlist"; frame.loading = "eager";
     $("form-slot").appendChild(frame);
     $("closed").hidden = true;
     var loader = document.createElement("script");
@@ -100,6 +341,19 @@
     loader.onload = function () { if (window.Tally) window.Tally.loadEmbeds(); };
     document.body.appendChild(loader);
   }
+
+  // Phone demo: a morning check-in lands, the bar fills, the hero levels up. Plays once; motion is for earned moments only.
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var phone = $("phone"), bar = $("bar");
+  function run() {
+    phone.classList.remove("leveled"); bar.style.width = "25%";
+    $("lvl").textContent = "Level 3"; $("lvlpath").textContent = "Level 3 → 4"; $("xp").textContent = "265"; $("togo").textContent = "35 XP to go";
+    var c = $("checkin"); c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop");
+    setTimeout(function () { bar.style.width = "100%"; $("xp").textContent = "317"; $("togo").textContent = "Level up"; }, 1400);
+    setTimeout(function () { phone.classList.add("leveled"); $("lvl").textContent = "Level 4"; $("lvlpath").textContent = "Level 4 → 5"; bar.style.width = "12%"; $("togo").textContent = "133 XP to go"; }, 2600);
+  }
+  if (reduce) { bar.style.width = "60%"; } else { setTimeout(run, 600); }
+
 </script>
 </body>
 </html>
